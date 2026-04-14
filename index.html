@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D 會員卡 SVG 動畫</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 基礎 3D 場景設定 */
+        .scene {
+            perspective: 1200px;
+        }
+
+        /* 卡片容器，保留 3D 空間並設定翻轉動畫時間 */
+        .card-container {
+            width: 428px;
+            height: 270px;
+            position: relative;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* 帶有彈性的翻轉效果 */
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        /* 滑鼠懸停時卡片翻轉 180 度 */
+        .scene:hover .card-container {
+            transform: rotateY(180deg);
+        }
+
+        /* 卡片的正反面共用設定 */
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px -14px rgba(0, 0, 0, 0.7);
+            overflow: hidden;
+        }
+
+        /* 卡片背面初始狀態就是轉過來的 */
+        .card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* SVG 紅色框線繪圖動畫 */
+        .red-box {
+            fill: none;
+            stroke: #ef4444; /* Tailwind red-500 */
+            stroke-width: 4;
+            /* 預估長方形周長約為 (140+42)*2 = 364，設定稍大確保完整覆蓋 */
+            stroke-dasharray: 400; 
+            stroke-dashoffset: 400; /* 初始偏移量等同於長度，讓線條隱藏 */
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            /* 設定動畫：0.6秒完成，延遲 0.4秒(等卡片翻面到一半才開始畫) */
+            transition: stroke-dashoffset 0.6s ease-in-out 0.4s;
+        }
+
+        /* 滑鼠懸停於場景時，將偏移量歸零以畫出框線 */
+        .scene:hover .red-box {
+            stroke-dashoffset: 0;
+        }
+
+        /* 為卡片加上金屬光澤效果 (正面) */
+        .card-glare {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                125deg, 
+                rgba(255,255,255,0) 30%, 
+                rgba(255,255,255,0.1) 40%, 
+                rgba(255,255,255,0.3) 50%, 
+                rgba(255,255,255,0) 60%
+            );
+            background-size: 200% 200%;
+            background-position: 150% 150%;
+            transition: background-position 0.8s ease;
+            pointer-events: none;
+        }
+
+        .scene:hover .card-glare {
+            background-position: -50% -50%;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 min-h-screen flex flex-col items-center justify-center font-sans">
+
+    <div class="text-center mb-10">
+        <h1 class="text-3xl font-bold text-white mb-2">3D VIP 會員卡</h1>
+        <p class="text-slate-400">請將滑鼠移至卡片上方查看翻面與框線動畫</p>
+    </div>
+
+    <!-- 3D 視角容器 -->
+    <div class="scene">
+        <!-- 卡片本體 -->
+        <div class="card-container">
+            
+            <!-- 卡片正面 -->
+            <div class="card-face card-front bg-slate-800">
+                <svg viewBox="0 0 428 270" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <!-- 卡片背景漸層 -->
+                        <linearGradient id="front-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#1e293b" />
+                            <stop offset="100%" stop-color="#0f172a" />
+                        </linearGradient>
+                        <!-- 金色漸層 (用於晶片與文字) -->
+                        <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#bf953f" />
+                            <stop offset="25%" stop-color="#fcf6ba" />
+                            <stop offset="50%" stop-color="#b38728" />
+                            <stop offset="75%" stop-color="#fbf5b7" />
+                            <stop offset="100%" stop-color="#aa771c" />
+                        </linearGradient>
+                    </defs>
+                    
+                    <!-- 背景 -->
+                    <rect width="428" height="270" fill="url(#front-bg)" />
+                    
+                    <!-- 背景裝飾線條 -->
+                    <path d="M-50 150 Q 150 50, 450 200" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="40"/>
+                    <path d="M-50 200 Q 200 300, 480 100" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="20"/>
+
+                    <!-- 晶片 -->
+                    <g transform="translate(45, 100)">
+                        <rect width="55" height="45" rx="6" fill="url(#gold)" />
+                        <!-- 晶片上的紋路 -->
+                        <path d="M 15 0 V 45 M 40 0 V 45 M 0 15 H 15 M 40 15 H 55 M 0 30 H 15 M 40 30 H 55 M 15 22.5 H 40" stroke="#8a6311" stroke-width="1.5" fill="none" opacity="0.6"/>
+                    </g>
+
+                    <!-- 非接觸式感應圖示 -->
+                    <g transform="translate(120, 105)" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="3" stroke-linecap="round">
+                        <path d="M 0 30 Q 10 15 20 30" />
+                        <path d="M -5 35 Q 10 5 25 35" />
+                        <path d="M -10 40 Q 10 -5 30 40" />
+                    </g>
+
+                    <!-- LOGO / 標題 -->
+                    <text x="385" y="55" font-family="Arial, sans-serif" font-size="24" font-weight="900" fill="url(#gold)" font-style="italic" text-anchor="end" letter-spacing="2">
+                        PREMIUM
+                    </text>
+                    <text x="385" y="75" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="rgba(255,255,255,0.5)" text-anchor="end" letter-spacing="4">
+                        VIP MEMBERSHIP
+                    </text>
+
+                    <!-- 持卡人姓名 -->
+                    <text x="45" y="235" font-family="Courier New, monospace" font-size="18" font-weight="bold" fill="rgba(255,255,255,0.8)" letter-spacing="2">
+                        CHEN XIAO MING
+                    </text>
+                    
+                    <!-- 註冊年份 -->
+                    <text x="45" y="200" font-family="Arial, sans-serif" font-size="9" fill="rgba(255,255,255,0.4)" letter-spacing="1">
+                        MEMBER SINCE
+                    </text>
+                    <text x="110" y="200" font-family="Courier New, monospace" font-size="12" font-weight="bold" fill="rgba(255,255,255,0.8)">
+                        2024
+                    </text>
+                </svg>
+                <!-- 反光特效層 -->
+                <div class="card-glare"></div>
+            </div>
+
+            <!-- 卡片背面 -->
+            <div class="card-face card-back bg-slate-800">
+                <svg viewBox="0 0 428 270" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                    <!-- 背景 -->
+                    <rect width="428" height="270" fill="#1e293b" />
+                    
+                    <!-- 磁條 -->
+                    <rect x="0" y="35" width="428" height="50" fill="#020617" />
+
+                    <!-- 簽名條 -->
+                    <rect x="30" y="110" width="280" height="35" fill="#f1f5f9" />
+                    <!-- 簽名條紋路 -->
+                    <path d="M 30 115 L 310 115 M 30 120 L 310 120 M 30 125 L 310 125 M 30 130 L 310 130 M 30 135 L 310 135 M 30 140 L 310 140" stroke="#cbd5e1" stroke-width="1" />
+                    <text x="320" y="140" font-family="Arial, sans-serif" font-size="14" font-style="italic" font-weight="bold" fill="#0f172a">
+                        C.X.M
+                    </text>
+
+                    <!-- 服務專線文字 -->
+                    <text x="30" y="170" font-family="Arial, sans-serif" font-size="9" fill="rgba(255,255,255,0.5)">
+                        Customer Service / 客服專線: 0800-123-456
+                    </text>
+                    <text x="30" y="185" font-family="Arial, sans-serif" font-size="8" fill="rgba(255,255,255,0.3)">
+                        This card is the property of Premium Club. If found, please return to the issuer.
+                    </text>
+                    
+                    <!-- 條碼 (視覺裝飾) -->
+                    <g transform="translate(30, 210)">
+                        <rect x="0" y="0" width="3" height="30" fill="#cbd5e1"/>
+                        <rect x="5" y="0" width="1" height="30" fill="#cbd5e1"/>
+                        <rect x="8" y="0" width="4" height="30" fill="#cbd5e1"/>
+                        <rect x="14" y="0" width="2" height="30" fill="#cbd5e1"/>
+                        <rect x="18" y="0" width="5" height="30" fill="#cbd5e1"/>
+                        <rect x="25" y="0" width="1" height="30" fill="#cbd5e1"/>
+                        <rect x="28" y="0" width="3" height="30" fill="#cbd5e1"/>
+                        <rect x="34" y="0" width="2" height="30" fill="#cbd5e1"/>
+                        <rect x="39" y="0" width="4" height="30" fill="#cbd5e1"/>
+                        <rect x="45" y="0" width="1" height="30" fill="#cbd5e1"/>
+                        <rect x="48" y="0" width="3" height="30" fill="#cbd5e1"/>
+                    </g>
+
+                    <!-- 六位數會員編號區塊 -->
+                    <text x="260" y="210" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="rgba(255,255,255,0.6)" letter-spacing="1">
+                        MEMBER ID
+                    </text>
+                    
+                    <!-- 六位數會員編號 -->
+                    <text x="260" y="238" font-family="Courier New, monospace" font-size="28" font-weight="bold" fill="#fbbf24" letter-spacing="4">
+                        827394
+                    </text>
+
+                    <!-- 動畫紅框 (當滑鼠懸停時畫出) -->
+                    <!-- x, y, width, height 精準對齊六位數字 -->
+                    <rect x="252" y="212" width="138" height="38" rx="4" class="red-box" />
+                </svg>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
